@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EL Plan - FPV Fire-Fighting Rover</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #4b5563;
+      --line: #3a3a3a;
+      --accent: #0f6abf;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(1200px 500px at 0% -10%, #dbeafe 0%, transparent 60%),
+                  radial-gradient(1200px 500px at 100% -10%, #dcfce7 0%, transparent 60%),
+                  var(--bg);
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+      overflow-x: auto;
+    }
+
+    h2 {
+      margin: 4px 0 10px;
+      color: var(--accent);
+      font-size: 22px;
+    }
+
+    .note {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .meta {
+      margin: 0;
+      color: #334155;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>EL Plan: FPV Autonomous First-Response Fire-Fighting Rover</h1>
+    <p class="subtitle">
+      This page renders the current project block diagram and operational flowchart based on the existing project documentation.
+    </p>
+
+    <section class="card">
+      <h2>System Block Diagram</h2>
+      <p class="note">
+        Dual-brain architecture with a dedicated power regulator between the battery and all system loads.
+      </p>
+      <pre class="mermaid">
+flowchart LR
+  BAT[18650 Battery Pack] --> REG[Power Supply Regulator]
+  REG --> UNO[Arduino UNO]
+  REG --> L298N[L298N Motor Driver]
+  REG --> RELAY[5V Relay Module]
+  REG --> ESP[ESP32-CAM]
+
+  UNO <--> UART[UART Serial Link]
+  UART <--> ESP
+
+  subgraph Sensor_Inputs
+    FL[Flame Sensor Left]
+    FC[Flame Sensor Center]
+    FR[Flame Sensor Right]
+    US[HC-SR04 Ultrasonic]
+    MQ2[MQ-2 Smoke and Gas]
+    DHT[DHT11 Temperature and Humidity Optional]
+    LDR[LDR with White LED Optional]
+  end
+
+  FL --> UNO
+  FC --> UNO
+  FR --> UNO
+  US --> UNO
+  MQ2 --> UNO
+  DHT --> UNO
+  LDR --> UNO
+
+  subgraph Actuation_and_Alerts
+    M[4 DC Gear Motors]
+    PUMP[Mini Submersible Water Pump]
+    SERVO[SG90 Servo Nozzle]
+    BUZ[Piezo Buzzer]
+    LEDS[Red and Blue LEDs]
+  end
+
+  L298N --> M
+  RELAY --> PUMP
+  UNO --> SERVO
+  UNO --> BUZ
+  UNO --> LEDS
+
+  ESP --> CAM[OV2640 Camera]
+  ESP --> DASH[Local IoT Web Dashboard]
+  ESP --> TG[Telegram Bot Alerts]
+      </pre>
+      <p class="meta">Includes optional upgrades exactly as listed in the current project files.</p>
+    </section>
+
+    <section class="card">
+      <h2>Operational Flowchart</h2>
+      <p class="note">
+        Patrol, detect, alert, suppress, verify extinguish, and resume cycle.
+      </p>
+      <pre class="mermaid">
+flowchart TD
+  A([Start]) --> B[Initialize patrol and FPV stream]
+  B --> C[Read sensors and send telemetry]
+
+  C --> D{Obstacle less than 20 cm?}
+  D -- Yes --> E[Stop, reverse slightly, turn]
+  E --> C
+  D -- No --> F{Smoke or flame detected?}
+
+  F -- No --> G{LDR indicates darkness? Optional}
+  G -- Yes --> H[Turn on white headlight]
+  G -- No --> I[Continue with normal lights]
+  H --> J[Move forward and continue patrol]
+  I --> J
+  J --> C
+
+  F -- Yes --> K[Enter High Alert mode]
+  K --> L[Activate siren buzzer and red/blue LEDs]
+  L --> M[ESP32-CAM updates dashboard status]
+  M --> N[ESP32-CAM captures photo and sends Telegram alert]
+
+  N --> O[Scan flame direction left/center/right]
+  O --> P{Aligned with fire center?}
+  P -- No --> Q[Turn toward stronger flame direction]
+  Q --> O
+  P -- Yes --> R[Stop rover movement]
+
+  R --> S[Activate relay and start pump]
+  S --> T[Sweep nozzle with servo plus/minus 30 degrees]
+  T --> U{Flame still detected?}
+  U -- Yes --> T
+  U -- No --> V[Turn off pump, siren, and LEDs]
+
+  V --> W[Send fire extinguished update]
+  W --> C
+      </pre>
+    </section>
+  </main>
+
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "default",
+      securityLevel: "loose",
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+  </script>
+</body>
+</html>
