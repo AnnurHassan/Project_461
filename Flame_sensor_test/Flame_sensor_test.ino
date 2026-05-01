@@ -6,9 +6,9 @@ void setup() {
   // put your setup code here, to run once:
   Serial.begin(9600);
 
-  pinMode(flame1, OUTPUT);
-  pinMode(flame2, OUTPUT);
-  pinMode(flame3, OUTPUT);
+  pinMode(flame1, INPUT);
+  pinMode(flame2, INPUT);
+  pinMode(flame3, INPUT);
 
 }
 
@@ -35,6 +35,7 @@ void loop() {
   Serial.print(flame2_read());
   Serial.print(", Right Sensor : ");
   Serial.println(flame3_read());
+  delay(100);
 
 
 }

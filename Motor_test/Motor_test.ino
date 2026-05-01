@@ -1,7 +1,8 @@
 #define M1A 13
 #define M1B 12
-#define M2A 8
-#define M2B 7
+#define M2A 11
+#define M2B 10
+
 
 
 void setup() {
