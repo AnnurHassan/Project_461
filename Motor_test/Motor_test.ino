@@ -2,6 +2,7 @@
 #define M1B 12
 #define M2A 11
 #define M2B 10
+#define speed 3
 
 
 
@@ -11,6 +12,9 @@ void setup() {
   pinMode(M1B, OUTPUT);
   pinMode(M2A, OUTPUT);
   pinMode(M2B, OUTPUT);
+  pinMode(speed, OUTPUT);
+
+  analogWrite(speed, 255);
 }
 
 void Forward() {

@@ -11,6 +11,7 @@ float humidity;
 void setup() {
   Serial.begin(9600);
   dht.begin();
+  delay(2000);
 }
 
 void loop() {
@@ -31,5 +32,5 @@ void loop() {
   Serial.print(humidity);
   Serial.println(" %");
 
-  delay(2000); // DHT11 updates slowly
+  delay(200); // DHT11 updates slowly
 }
